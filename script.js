@@ -717,7 +717,7 @@ if (reviewsSheetUrl) {
   const BOOKABLE = [
     {
       match: /lost\s*(and|&|\+)?\s*found/i,
-      name: "Lost + Found Drinkery",
+      name: "Lost and Found Drinkery",
       url: "https://booking.resdiary.com/widget/Standard/LostFoundDrinkery/17651",
     },
   ];
@@ -837,7 +837,7 @@ if (reviewsSheetUrl) {
       const bookable = BOOKABLE.find((v) => v.match.test(event));
       const place = bookable ? bookable.name : placeFrom(event);
 
-      titleEl.textContent = `Join us at ${place}`;
+      titleEl.textContent = `Visit us at ${place}`;
       datesEl.textContent = dates.map(fmt).join(" · ");
 
       if (bookable) {
