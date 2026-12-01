@@ -2167,3 +2167,55 @@ body.availability-manage-mode .availability-manager {
     padding: 0 16px 20px;
   }
 }
+/* ---- Availability: arrows beside the booking button ---- */
+.availability-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .availability-cta-actions {
+    width: 100%;
+  }
+  .availability-cta-actions .availability-controls {
+    margin-left: auto; /* button on the left, arrows on the right */
+  }
+}
+
+/* ---- Availability: swipe between months ---- */
+#availabilityCalendars {
+  touch-action: pan-y; /* page still scrolls up/down; sideways swipes change month */
+}
+.availability-month.slide-next {
+  animation: availSlideNext 0.28s ease;
+}
+.availability-month.slide-prev {
+  animation: availSlidePrev 0.28s ease;
+}
+@keyframes availSlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes availSlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .availability-month.slide-next,
+  .availability-month.slide-prev {
+    animation: none;
+  }
+}

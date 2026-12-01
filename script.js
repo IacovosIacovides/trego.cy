@@ -467,18 +467,54 @@ function renderAvailability() {
   if (availabilityPrev) availabilityPrev.disabled = availabilityOffset === 0;
 }
 
-if (availabilityPrev) {
-  availabilityPrev.addEventListener("click", function () {
-    availabilityOffset = Math.max(0, availabilityOffset - 1);
-    renderAvailability();
-  });
+function changeMonth(direction) {
+  const nextOffset = Math.max(0, availabilityOffset + direction);
+  if (nextOffset === availabilityOffset) return; // already at the current month
+  availabilityOffset = nextOffset;
+  renderAvailability();
+  const month =
+    availabilityCalendars && availabilityCalendars.firstElementChild;
+  if (month) month.classList.add(direction > 0 ? "slide-next" : "slide-prev");
 }
 
+if (availabilityPrev) {
+  availabilityPrev.addEventListener("click", () => changeMonth(-1));
+}
 if (availabilityNext) {
-  availabilityNext.addEventListener("click", function () {
-    availabilityOffset += 1;
-    renderAvailability();
-  });
+  availabilityNext.addEventListener("click", () => changeMonth(1));
+}
+
+// Swipe left = next month, swipe right = previous month (phones/tablets)
+if (availabilityCalendars) {
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  availabilityCalendars.addEventListener(
+    "touchstart",
+    (e) => {
+      tracking = e.touches.length === 1;
+      if (!tracking) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    },
+    { passive: true },
+  );
+
+  availabilityCalendars.addEventListener(
+    "touchend",
+    (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      // Only clear sideways swipes count, so scrolling the page still works
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      changeMonth(dx < 0 ? 1 : -1);
+    },
+    { passive: true },
+  );
 }
 
 if (copyAvailabilityData) {
