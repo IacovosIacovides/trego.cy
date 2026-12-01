@@ -197,7 +197,13 @@ function parseAvailabilityCsv(text) {
     if (!line.replace(/[",\s]/g, "")) return;
     const [date, status = "", ...rest] = line.split(",");
     const key = date.replace(/"/g, "").trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return skipped.push(line);
+    const [y, m, d] = key.split("-").map(Number);
+    // Must be a real date: 2026-19-12 (day and month swapped) would never show.
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(key) ||
+      new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) !== key
+    )
+      return skipped.push(line);
     const event = rest
       .join(",")
       .trim()
@@ -583,7 +589,8 @@ function moveReviews(direction) {
   const card = reviewCards.firstElementChild;
   if (!card) return;
   const end = reviewCards.scrollWidth - reviewCards.clientWidth;
-  const step = card.offsetWidth + parseFloat(getComputedStyle(reviewCards).columnGap);
+  const step =
+    card.offsetWidth + parseFloat(getComputedStyle(reviewCards).columnGap);
   let left = reviewCards.scrollLeft + direction * step;
   if (left > end + 4) left = 0;
   if (left < -4) left = end;
@@ -664,3 +671,157 @@ if (reviewsSheetUrl) {
     })
     .catch((error) => console.warn("Reviews sheet unavailable.", error));
 }
+(function () {
+  // ---- Settings ----
+  const SHEET_CSV_URL = availabilitySheetUrl; // same sheet as the calendar
+  const DAYS_BEFORE = 3; // start showing the popup this many days before an event
+  const NO_BOOKING_TEXT = "No reservation needed. Come find us by the fire.";
+
+  // Venues with online booking: their popup shows the booking widget.
+  const BOOKABLE = [
+    {
+      match: /lost\s*(and|&|\+)?\s*found/i,
+      name: "Lost + Found Drinkery",
+      url: "https://booking.resdiary.com/widget/Standard/LostFoundDrinkery/17651",
+    },
+  ];
+
+  const modal = document.getElementById("bookingModal");
+  const dialog = document.getElementById("bookingDialog");
+  const frame = document.getElementById("bookingFrame");
+  const titleEl = document.getElementById("bookingModalTitle");
+  const datesEl = document.getElementById("bookingModalDates");
+  const infoEl = document.getElementById("bookingModalInfo");
+  const textEl = document.getElementById("bookingModalText");
+  if (!modal || !SHEET_CSV_URL) return;
+
+  function openBooking() {
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    body.classList.add("modal-open");
+  }
+  function closeBooking() {
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    body.classList.remove("modal-open");
+  }
+  modal
+    .querySelectorAll("[data-close-booking]")
+    .forEach((el) => el.addEventListener("click", closeBooking));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("is-open"))
+      closeBooking();
+  });
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [],
+      field = "",
+      inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"' && text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else if (c === '"') inQuotes = false;
+        else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === ",") {
+        row.push(field);
+        field = "";
+      } else if (c === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else if (c !== "\r") field += c;
+    }
+    if (field || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  // YYYY-MM-DD, same format as the calendar
+  function parseDate(s) {
+    const m = String(s)
+      .trim()
+      .match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  const fmt = (d) =>
+    d.toLocaleDateString("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    });
+
+  // "Pop Up at Tzins Bar Limassol" -> "Tzins Bar Limassol"
+  function placeFrom(event) {
+    const m = event.match(/\bat\s+(.+)$/i);
+    return (m ? m[1] : event).trim();
+  }
+
+  async function checkEvents() {
+    if (sessionStorage.getItem("bookingShown")) return; // once per visit
+    try {
+      const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+      if (!res.ok) return;
+      const rows = parseCSV(await res.text());
+      const header = (rows.shift() || []).map((h) => h.trim().toLowerCase());
+      const dateCol = header.indexOf("date");
+      const statusCol = header.indexOf("status");
+      const eventCol = header.indexOf("event");
+      if (dateCol < 0 || eventCol < 0) return;
+
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const until = new Date(todayStart);
+      until.setDate(until.getDate() + DAYS_BEFORE);
+
+      const events = new Map(); // event name -> [dates]
+      rows.forEach((r) => {
+        const d = parseDate(r[dateCol]);
+        const event = (r[eventCol] || "").trim();
+        const status = statusCol >= 0 ? (r[statusCol] || "").trim() : "";
+        if (!d || d < todayStart || d > until) return;
+        if (!event || /private/i.test(event) || /^m/i.test(status)) return; // skip private & maybe
+        if (!events.has(event)) events.set(event, []);
+        events.get(event).push(d);
+      });
+      if (!events.size) return;
+
+      // Soonest event wins
+      const [event, dates] = [...events.entries()]
+        .map(([e, ds]) => [e, ds.sort((a, b) => a - b)])
+        .sort((a, b) => a[1][0] - b[1][0])[0];
+
+      const bookable = BOOKABLE.find((v) => v.match.test(event));
+      const place = bookable ? bookable.name : placeFrom(event);
+
+      titleEl.textContent = `Join us at ${place}`;
+      datesEl.textContent = dates.map(fmt).join(" · ");
+
+      if (bookable) {
+        frame.src = bookable.url;
+        frame.hidden = false;
+        infoEl.hidden = true;
+        dialog.classList.remove("is-info");
+      } else {
+        frame.hidden = true;
+        infoEl.hidden = false;
+        textEl.textContent = NO_BOOKING_TEXT;
+        dialog.classList.add("is-info");
+      }
+
+      sessionStorage.setItem("bookingShown", "1");
+      setTimeout(openBooking, 800);
+    } catch (err) {
+      console.warn("Event popup: sheet could not be loaded", err);
+    }
+  }
+
+  checkEvents();
+})();

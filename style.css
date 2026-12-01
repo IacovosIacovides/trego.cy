@@ -990,7 +990,7 @@ body[data-theme="dark"] .menu-preview-card {
   pointer-events: none;
   z-index: 0;
 
-  background-image: url("./assets/tomahawk.svg");
+  background-image: url("./assets/optimized/tomahawk.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -2023,5 +2023,147 @@ body.availability-manage-mode .availability-manager {
 
   .brand-copy strong {
     text-transform: lowercase !important;
+  }
+}
+.booking-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: none;
+}
+.booking-modal.is-open {
+  display: block;
+}
+.booking-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(10px);
+}
+.booking-modal-dialog {
+  position: relative;
+  margin: 4vh auto;
+  margin: 4vh auto;
+  width: min(560px, 94vw);
+  height: 92vh;
+  height: 92dvh; /* accounts for the phone's address bar */
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-warm);
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line));
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45);
+}
+/* Smaller card when there's no booking widget */
+.booking-modal-dialog.is-info {
+  height: auto;
+  width: min(480px, 92vw);
+  margin-top: 18vh;
+}
+.booking-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.is-info .booking-modal-head {
+  border-bottom: 0;
+}
+.booking-modal-dates {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.booking-modal-head h3 {
+  margin-top: 6px;
+  font-size: clamp(24px, 5vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.booking-modal-close {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel-strong);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.booking-modal-info {
+  padding: 0 24px 26px;
+}
+.booking-modal-info[hidden] {
+  display: none;
+}
+.booking-modal-info p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+.booking-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+.booking-modal-actions .btn-secondary {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.booking-modal-dialog iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #161616;
+}
+.booking-modal-dialog iframe[hidden] {
+  display: none;
+}
+/* ---- Booking popup on phones ---- */
+@media (max-width: 560px) {
+  .booking-modal-dialog {
+    width: calc(100% - 16px);
+    height: calc(100dvh - 16px);
+    margin: 8px auto;
+    border-radius: 18px;
+  }
+
+  .booking-modal-dialog.is-info {
+    height: auto;
+    margin-top: 20vh;
+  }
+
+  .booking-modal-head {
+    padding: 12px 14px 10px;
+    align-items: center;
+  }
+
+  .booking-modal-dates {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .booking-modal-head h3 {
+    margin-top: 3px;
+    font-size: 18px;
+  }
+
+  .booking-modal-close {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .booking-modal-info {
+    padding: 0 16px 20px;
   }
 }
