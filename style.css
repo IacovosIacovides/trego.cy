@@ -956,22 +956,22 @@ body.availability-manage-mode .availability-manager {
 }
 
 .gallery-card-1 {
-  background-image: url("./assets/optimized/premium_cut.jpg");
+  background-image: url("./optimized/premium_cut.jpg");
 }
 .gallery-card-2 {
-  background-image: url("./assets/optimized/sauces.jpg");
+  background-image: url("./optimized/sauces.jpg");
 }
 .gallery-card-3 {
-  background-image: url("./assets/optimized/firepit.png");
+  background-image: url("./optimized/firepit.png");
 }
 .gallery-card-4 {
-  background-image: url("./assets/optimized/feast.jpg");
+  background-image: url("./optimized/feast.jpg");
 }
 .gallery-card-5 {
-  background-image: url("./assets/optimized/serviceOptimized.jpg");
+  background-image: url("./optimized/serviceOptimized.jpg");
 }
 .gallery-card-6 {
-  background-image: url("./assets/optimized/moments.jpg");
+  background-image: url("./optimized/moments.jpg");
 }
 
 /* ---- Testimonials carousel ---- */
