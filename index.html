@@ -26,7 +26,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -34,7 +34,11 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand" href="#home">
-          <img src="assets/logo.png" alt="trego logo" class="logo" />
+          <img
+            src="assets/optimized/logo-header.png"
+            alt="trego logo"
+            class="logo"
+          />
           <div class="brand-copy">
             <p>trego</p>
             <span>Live-fire private dining</span>
@@ -101,8 +105,21 @@
               <a class="btn-secondary" href="#experience">See how it works</a>
             </div>
           </div>
+          <img
+            class="hero-img"
+            src="assets/optimized/feast.jpg"
+            alt="Sliced fire-grilled steak served on a wooden board"
+            fetchpriority="high"
+          />
         </div>
       </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Live fire <i>✺</i> Private dining <i>✺</i> Cyprus <i>✺</i> Full setup &amp; clean-up <i>✺</i></span>
+          <span>Live fire <i>✺</i> Private dining <i>✺</i> Cyprus <i>✺</i> Full setup &amp; clean-up <i>✺</i></span>
+        </div>
+      </div>
 
       <section class="section" id="menu-section">
         <div class="container">
@@ -429,7 +446,7 @@
         </div>
       </section>
 
-      <section class="section" id="contact">
+      <section class="section band" id="contact">
         <div class="container contact-grid">
           <div class="contact-copy">
             <div class="eyebrow">Bookings</div>
@@ -475,7 +492,7 @@
       </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer band">
       <div class="container footer-inner">
         <span>© 2026 trego. Live-fire private dining in Cyprus.</span>
       </div>

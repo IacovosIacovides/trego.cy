@@ -176,10 +176,13 @@ const defaultBookedDates = {};
 
 const defaultMaybeDates = [];
 
+const defaultUnavailableDates = [];
+
 // Live dates: a Google Sheet published as CSV (File > Share > Publish to web > CSV).
 // Row 1 is the header: date | status | event
 //   date   YYYY-MM-DD (format the column as Plain text so Sheets keeps it that way)
-//   status "booked" or "maybe" (blank counts as booked)
+//   status "booked", "maybe" or "unavailable" (blank counts as booked).
+//          Unavailable looks like booked; tapping it says "Date unavailable".
 //   event  optional name shown when a booked date is tapped
 // When set, the sheet replaces the two lists above; they remain the fallback
 // if the sheet cannot be loaded. Leave empty to use only the lists above.
@@ -192,6 +195,7 @@ function parseAvailabilityCsv(text) {
   if (!/^"?date/i.test(lines[0])) return null;
   const booked = {};
   const maybe = [];
+  const unavailable = [];
   const skipped = [];
   lines.slice(1).forEach((line) => {
     if (!line.replace(/[",\s]/g, "")) return;
@@ -210,9 +214,10 @@ function parseAvailabilityCsv(text) {
       .replace(/^"|"$/g, "")
       .replace(/""/g, '"');
     if (/^\s*"?m/i.test(status)) maybe.push(key);
+    else if (/^\s*"?u/i.test(status)) unavailable.push(key);
     else booked[key] = event || "Private Event";
   });
-  return { booked, maybe, skipped };
+  return { booked, maybe, unavailable, skipped };
 }
 
 const availabilityStorageKey = "trego-availability-v2";
@@ -245,6 +250,7 @@ if (manageAvailability) document.body.classList.add("availability-manage-mode");
 function loadAvailabilityData() {
   const base = {};
   defaultMaybeDates.forEach((date) => (base[date] = "maybe"));
+  defaultUnavailableDates.forEach((date) => (base[date] = "unavailable"));
   Object.keys(defaultBookedDates).forEach((date) => (base[date] = "booked"));
 
   // Device-only edits apply in manager mode only, so they never hide the real dates.
@@ -302,6 +308,7 @@ function flashManagerMessage(message) {
 }
 
 function getBookedEvent(key) {
+  if (getDateStatus(key) === "unavailable") return "Date unavailable";
   return defaultBookedDates[key] || "Private Event";
 }
 
@@ -316,11 +323,14 @@ function formatEventDate(key) {
 }
 
 function openEventLightbox(key) {
+  const unavailable = getDateStatus(key) === "unavailable";
   showLightbox(
     formatEventDate(key),
     getBookedEvent(key),
-    "BOOKED",
-    "trego is booked for this date.",
+    unavailable ? "UNAVAILABLE" : "BOOKED",
+    unavailable
+      ? "trego is unavailable on this date."
+      : "trego is booked for this date.",
   );
 }
 
@@ -421,7 +431,7 @@ function renderAvailabilityMonth(year, month) {
             changeStatus();
           }
         });
-      } else if (status === "booked") {
+      } else if (status === "booked" || status === "unavailable") {
         cell.classList.add("booked-clickable");
         cell.setAttribute("role", "button");
         cell.setAttribute("tabindex", "0");
@@ -553,6 +563,7 @@ if (availabilitySheetUrl) {
       );
       Object.assign(defaultBookedDates, sheet.booked);
       defaultMaybeDates.splice(0, Infinity, ...sheet.maybe);
+      defaultUnavailableDates.splice(0, Infinity, ...sheet.unavailable);
       availabilityData = loadAvailabilityData();
       renderAvailability();
       if (sheet.skipped.length) {
@@ -823,7 +834,7 @@ if (reviewsSheetUrl) {
         const event = (r[eventCol] || "").trim();
         const status = statusCol >= 0 ? (r[statusCol] || "").trim() : "";
         if (!d || d < todayStart || d > until) return;
-        if (!event || /private/i.test(event) || /^m/i.test(status)) return; // skip private & maybe
+        if (!event || /private/i.test(event) || /^[mu]/i.test(status)) return; // skip private, maybe & unavailable
         if (!events.has(event)) events.set(event, []);
         events.get(event).push(d);
       });

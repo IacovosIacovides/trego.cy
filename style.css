@@ -1,29 +1,46 @@
 /* ==========================================================================
-   trego: sharp, solid, editorial.
-   Square corners, solid colours, thin rules instead of floating cards,
-   a serif for display type. No glows, blurs or see-through panels.
+   trego: limestone and charcoal.
+   Warm stone page, charcoal bands, one flame accent. Condensed uppercase
+   headings, pill buttons, soft-cornered photos, CSS-only motion.
    ========================================================================== */
 
 :root {
-  --bg: #100e0c;
-  --surface: #181512;
-  --text: #efe8de;
-  --muted: #b0a699;
-  --subtle: #7d746a;
-  --faint: #4a443e;
-  --line: #2a2521;
-  --line-strong: #3d3630;
+  --bg: #ece5d8; /* limestone */
+  --surface: #e3dbcc;
+  --text: #1a1714; /* charcoal */
+  --muted: #5c544a;
+  --subtle: #7a7064;
+  --faint: #b3a998;
+  --line: #d2c8b6;
+  --line-strong: #b5a994;
 
-  --accent: #f0b85a; /* amber */
-  --ember: #d9622b; /* "maybe" dates */
-  --on-accent: #16110c;
+  --accent: #d6361a; /* flame */
+  --ember: #9a6a3c; /* "maybe" dates: clay */
+  --on-accent: #fff8ef;
 
-  --radius: 2px;
-  --radius-btn: 8px; /* buttons and small controls */
-  --max: 1200px;
+  --radius: 14px;
+  --radius-btn: 999px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --max: 1240px;
 
-  --serif: "Fraunces", Georgia, "Times New Roman", serif;
-  --sans: "Inter", system-ui, -apple-system, sans-serif;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --sans: "Archivo", system-ui, -apple-system, sans-serif;
+}
+
+/* Charcoal sections: same components, flipped palette */
+.band {
+  --bg: #191613;
+  --surface: #221e1a;
+  --text: #ece5d8;
+  --muted: #a89d8e;
+  --subtle: #857a6c;
+  --faint: #4d453d;
+  --line: #2f2a24;
+  --line-strong: #4a4138;
+  --accent: #ff5a2e; /* flame, brighter on charcoal */
+  --ember: #c99a6b;
+  --on-accent: #191613;
+  color: var(--text);
 }
 
 /* ---- Base ---- */
@@ -74,8 +91,10 @@ p {
 h1,
 h2,
 h3 {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 70%;
+  text-transform: uppercase;
 }
 
 .container {
@@ -97,27 +116,33 @@ h3 {
   color: var(--accent);
 }
 
-/* Accent words in headings read as italic serif, like a menu card */
-h1 .accent-text,
-h2 .accent-text {
-  font-style: italic;
-}
-
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-bottom: 24px;
   color: var(--accent);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
+/* Small live flame dot */
 .eyebrow::before {
   content: "";
-  width: 28px;
-  height: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: currentColor;
+  animation: flicker 2.4s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
 }
 
 /* ---- Buttons ---- */
@@ -131,14 +156,18 @@ h2 .accent-text {
   border: 1px solid transparent;
   border-radius: var(--radius-btn);
   font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   line-height: 1.2;
   cursor: pointer;
   transition:
     background 0.2s ease,
     color 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .btn {
@@ -148,6 +177,12 @@ h2 .accent-text {
 
 .btn:hover {
   background: var(--text);
+  color: var(--bg);
+}
+
+.btn:active,
+.btn-secondary:active {
+  transform: scale(0.97);
 }
 
 .btn-secondary {
@@ -190,8 +225,10 @@ h2 .accent-text {
 }
 
 .brand-copy p {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1;
 }
 
@@ -212,8 +249,18 @@ h2 .accent-text {
   font-size: 14px;
 }
 
+/* Underline grows in from the left */
+.nav a {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px
+    no-repeat;
+  transition:
+    color 0.2s ease,
+    background-size 0.35s var(--ease);
+}
+
 .nav a:hover {
   color: var(--text);
+  background-size: 100% 1px;
 }
 
 .header-actions {
@@ -275,15 +322,126 @@ h2 .accent-text {
 
 /* ---- Hero ---- */
 .hero {
-  padding: 128px 0 120px;
+  padding: 64px 0;
   border-bottom: 1px solid var(--line);
 }
 
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.hero-img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius);
+  animation: unveil 1.4s var(--ease) 0.2s both;
+}
+
+/* Hero entrance: copy rises in line by line, photo wipes up */
+.hero-grid > div > * {
+  animation: rise 0.9s var(--ease) both;
+}
+.hero-grid > div > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+.hero-grid > div > :nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes unveil {
+  from {
+    clip-path: inset(100% 0 0 0 round var(--radius));
+    transform: scale(1.12);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--radius));
+  }
+}
+
+/* ---- Ticker under the hero ---- */
+.marquee {
+  overflow: hidden;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 800;
+  font-stretch: 70%;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+
+.marquee-track span {
+  padding-right: 0.6em;
+}
+
+.marquee i {
+  color: var(--accent);
+  font-style: normal;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---- Scroll reveals (browsers without scroll timelines just show it) ---- */
+@supports (animation-timeline: view()) {
+  .section h2,
+  .publuu-menu-card,
+  .availability-shell,
+  .service-card,
+  .gallery-card,
+  .contact-card {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 80%;
+  }
+
+  /* Slow drift on gallery photos while scrolling */
+  .gallery-card {
+    animation:
+      rise linear both,
+      drift linear both;
+    animation-timeline: view(), view();
+    animation-range:
+      entry 0% entry 80%,
+      cover 0% cover 100%;
+  }
+}
+
+@keyframes drift {
+  from {
+    background-position: center 30%;
+  }
+  to {
+    background-position: center 70%;
+  }
+}
+
 .hero h1 {
-  max-width: 11ch;
-  font-size: clamp(52px, 8.5vw, 116px);
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: clamp(60px, 9vw, 136px);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
 }
 
 .hero p {
@@ -307,10 +465,9 @@ h2 .accent-text {
 }
 
 .section h2 {
-  max-width: 16ch;
-  font-size: clamp(40px, 5.5vw, 68px);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
+  max-width: 18ch;
+  font-size: clamp(44px, 6.5vw, 88px);
+  line-height: 0.9;
 }
 
 .section-intro {
@@ -464,8 +621,11 @@ h2 .accent-text {
 
 .availability-month-title {
   margin-bottom: 18px;
-  font-family: var(--serif);
-  font-size: 26px;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 800;
+  font-stretch: 70%;
+  text-transform: uppercase;
 }
 
 .calendar-grid {
@@ -499,8 +659,8 @@ h2 .accent-text {
 }
 
 .calendar-day.available {
-  background: #1d1810;
-  border-color: #6a5430;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
   color: var(--accent);
 }
 
@@ -509,7 +669,8 @@ h2 .accent-text {
   color: var(--ember);
 }
 
-.calendar-day.booked {
+.calendar-day.booked,
+.calendar-day.unavailable {
   color: var(--subtle);
   text-decoration: line-through;
 }
@@ -572,8 +733,8 @@ body.availability-manage-mode .calendar-day:not(.past):hover {
   width: 12px;
   height: 12px;
   border-radius: var(--radius);
-  background: #1d1810;
-  border: 1px solid #6a5430;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .availability-dot.maybe {
@@ -680,8 +841,17 @@ body.availability-manage-mode .availability-manager {
 .service-icon {
   margin-bottom: 40px;
   color: var(--accent);
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 15px;
+  font-weight: 700;
+}
+
+.service-card {
+  transition: border-color 0.4s var(--ease);
+}
+
+.service-card:hover {
+  border-color: var(--accent);
 }
 
 .service-card h3 {
@@ -747,6 +917,14 @@ body.availability-manage-mode .availability-manager {
   background-position: center;
 }
 
+.gallery-content {
+  transition: transform 0.5s var(--ease);
+}
+
+.gallery-card:hover .gallery-content {
+  transform: translateY(-8px);
+}
+
 /* Dark fade at the bottom only, so the caption stays readable */
 .gallery-card::before {
   content: "";
@@ -764,8 +942,8 @@ body.availability-manage-mode .availability-manager {
 }
 
 .gallery-number {
-  color: var(--accent);
-  font-family: var(--serif);
+  color: #e8693a; /* on dark photo fade */
+  font-family: var(--display);
   font-size: 15px;
 }
 
@@ -832,7 +1010,7 @@ body.availability-manage-mode .availability-manager {
   overflow: hidden;
   margin-top: 0;
   color: var(--text);
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 20px;
   line-height: 1.45;
 }
@@ -905,8 +1083,10 @@ body.availability-manage-mode .availability-manager {
 
 .contact-link .big {
   display: block;
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
@@ -1307,7 +1487,16 @@ body.availability-manage-mode .availability-manager {
 
   /* Hero */
   .hero {
-    padding: 72px 0 80px;
+    padding: 40px 0 64px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .hero-img {
+    aspect-ratio: 4 / 3;
   }
 
   .hero p {
@@ -1494,6 +1683,11 @@ body.availability-manage-mode .availability-manager {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before {
+    animation: none !important;
   }
 
   .availability-month.slide-next,
