@@ -135,8 +135,16 @@ User-agent: YioopBot
 User-agent: yoozBot
 # youdao.com chinese search engine
 User-agent: YoudaoBot
+# link previews for shared pages (Facebook, Instagram, WhatsApp, LinkedIn)
+User-agent: facebookexternalhit
+User-agent: LinkedInBot
+# AI search engines (search and answer crawlers, not model-training crawlers)
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
 # crawling rule(s) for above bots
 Disallow:
 # disallow all other bots
 User-agent: *
 Disallow: /
+Sitemap: https://trego.cy/sitemap.xml

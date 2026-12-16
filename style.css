@@ -318,6 +318,7 @@ h3 {
 
 .hero-img {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: var(--radius);
@@ -359,6 +360,7 @@ h3 {
   .availability-shell,
   .service-card,
   .gallery-card,
+  .faq-list,
   .contact-card {
     animation: rise linear both;
     animation-timeline: view();
@@ -904,22 +906,22 @@ body.availability-manage-mode .availability-manager {
 }
 
 .gallery-card-1 {
-  background-image: url("./optimized/premium_cut.jpg");
+  background-image: url("./optimized/premium_cut-1600.jpg");
 }
 .gallery-card-2 {
-  background-image: url("./optimized/sauces.jpg");
+  background-image: url("./optimized/sauces-1600.jpg");
 }
 .gallery-card-3 {
-  background-image: url("./optimized/firepit.png");
+  background-image: url("./optimized/firepit-1600.jpg");
 }
 .gallery-card-4 {
-  background-image: url("./optimized/feast.jpg");
+  background-image: url("./optimized/feast-1600.jpg");
 }
 .gallery-card-5 {
-  background-image: url("./optimized/serviceOptimized.jpg");
+  background-image: url("./optimized/serviceOptimized-1600.jpg");
 }
 .gallery-card-6 {
-  background-image: url("./optimized/moments.jpg");
+  background-image: url("./optimized/moments-1600.jpg");
 }
 
 /* ---- Testimonials carousel ---- */
@@ -1052,6 +1054,101 @@ body.availability-manage-mode .availability-manager {
   transform: translateX(4px);
 }
 
+/* ---- FAQ: native <details>, no script ---- */
+.split-head .section-intro {
+  margin-top: 28px;
+}
+
+.faq-list {
+  border-top: 1px solid var(--line-strong);
+}
+
+.faq-list details {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.faq-list summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary::after {
+  content: "+";
+  flex: none;
+  color: var(--accent);
+  transition: transform 0.2s ease;
+}
+
+.faq-list summary:hover {
+  color: var(--accent);
+}
+
+.faq-list details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-list details p {
+  max-width: 720px;
+  padding-bottom: 24px;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+/* ---- Service pages (live-cooking-catering/, catering-nicosia/, private-events/) ---- */
+.hero h1 .eyebrow {
+  font-stretch: normal;
+  line-height: 1.6;
+}
+
+.page-hero h1 {
+  font-size: clamp(48px, 7vw, 104px);
+  line-height: 0.9;
+}
+
+.prose {
+  max-width: 760px;
+}
+
+.prose p,
+.prose li {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+.prose p + p,
+.prose ul {
+  margin-top: 18px;
+}
+
+.prose ul {
+  padding-left: 20px;
+}
+
+.prose h2 {
+  margin-bottom: 32px;
+}
+
+.prose h3 {
+  margin: 48px 0 16px;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
 /* ---- Footer ---- */
 .site-footer {
   padding: 0 0 48px;
@@ -1066,6 +1163,16 @@ body.availability-manage-mode .availability-manager {
   gap: 16px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+.footer-links a:hover {
+  color: var(--text);
 }
 
 /* ---- Menu image lightbox ---- */
@@ -1542,6 +1649,15 @@ body.availability-manage-mode .availability-manager {
   /* Contact + footer */
   .contact-link .big {
     font-size: 24px;
+  }
+
+  .faq-list summary {
+    font-size: 20px;
+  }
+
+  .prose p,
+  .prose li {
+    font-size: 17px;
   }
 
   .footer-inner {

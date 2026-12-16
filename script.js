@@ -697,7 +697,7 @@ if (reviewsSheetUrl) {
           more.type = "button";
           more.className = "accent-text";
           more.textContent = "See more";
-          more.setAttribute("aria-label", `See ${name}'s full review`);
+          more.setAttribute("aria-label", `See more of ${name}'s review`);
           more.addEventListener("click", () =>
             showLightbox(
               "★".repeat(stars) + "☆".repeat(stars && 5 - stars),
